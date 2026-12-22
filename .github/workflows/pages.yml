@@ -1,43 +1,14 @@
 name: Korean GitHub Pages
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions: {}
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  import:
-    if: github.repository == 'sigco3111/covada-ko' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      source: ${{ steps.source.outputs.commit }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Verify and apply the Korean source patch
-        id: source
-        run: |
-          set -euo pipefail
-          base=de0c64f2ee834468424b2436ddbac0f3bede5671
-          patch=covada-ko-legibility.patch
-          git merge-base --is-ancestor "$base" HEAD
-          expected_history=$'.github/workflows/pages.yml\ncovada-ko-legibility.patch'
-          test "$(git diff --name-only "$base" HEAD | LC_ALL=C sort)" = "$expected_history"
-          printf '%s  %s\n' 'a8faf244141bba0f49cdebb209aab1f0c1d3814bf78506fa21c0491df25aad09' "$patch" | sha256sum -c -
-          git apply --check --index "$patch"
-          git apply --index "$patch"
-          git rm "$patch"
-          expected=$'covada-ko-legibility.patch\nfonts/covada-ko.woff\nsrc/gfx.js\nsrc/main.js\nsw.js'
-          test "$(git diff --cached --name-only | LC_ALL=C sort)" = "$expected"
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git commit -m 'Sharpen Korean text without changing the pixel art'
-          git push origin HEAD:refs/heads/main
-          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   deploy:
-    needs: import
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -49,7 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.import.outputs.source }}
           persist-credentials: false
       - name: Check game scripts and make the static site
         run: |
