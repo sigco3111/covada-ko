@@ -1,0 +1,4 @@
+import {person,FR} from './people.mjs';import {CH} from './world.mjs';import {ramp,png} from './sdf.mjs';import fs from 'fs';
+const ids=process.argv[2]?process.argv[2].split(','):Object.keys(CH),full=!!process.argv[2],z=full?5:4,fr=full?FR:[['d',0],['l',1],['u',0]],cols=full?5:12;const C=32*z,W=full?C*15:C*cols,H=full?C*ids.length:C*Math.ceil(ids.length*3/cols),im=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++)im.set([146,190,128,255],i*4);
+let n=0;for(const k of ids)for(const[v,f]of fr){const X=(n%(full?15:cols))*C,Y=(n/(full?15:cols)|0)*C;n++;const b=person(CH[k].o,v,f),P=CH[k].pal.map(ramp);for(let y=0;y<C;y++)for(let x=0;x<C;x++){const q=b[(y/z|0)*32+(x/z|0)];if(!q)continue;im.set([...(q===251?[24,16,32]:q===252?[255,255,255]:P[((q-1)/5)|0][(q-1)%5]),255],((Y+y)*W+X+x)*4);}}
+fs.writeFileSync(new URL('../shots/ppl'+(full?'1':'')+'.png',import.meta.url),png(W,H,im));

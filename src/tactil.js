@@ -1,0 +1,33 @@
+'use strict';
+// Mando táctil: palanca que nace donde pones el pulgar, dos botones, y todo lo de la pantalla se puede tocar.
+const MANDO={on:false,HOT:[],ui:-1};
+// zona tocable: se declara mientras se dibuja
+const hot=(x,y,w,h,f)=>{MANDO.HOT.push({x,y,w,h,f,ui:MANDO.ui});};
+const polsa=k=>{K.h[k]=1;};
+const vibra=n=>{try{MANDO.on&&navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+AU.desperta=()=>{AU.init();if(AU.ctx&&AU.ctx.state!=='running')AU.ctx.resume();if(!AU.cur&&AU.want)AU.start(AU.want);};
+MANDO.toca=(x,y)=>{const top=ui.length-1,L=MANDO.HOT.filter(h=>h.ui===top);for(let i=L.length-1;i>=0;i--){const h=L[i];if(x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h){h.f();vibra(6);return'hot';}}
+ if(L.length){if(ui[top].fora)polsa('b');return'fora';}if(ui.length||mode!=='world'||busy){polsa('a');return'a';}WD.vesA(x,y);return'ves';};
+// tocar el mundo: camina hasta allí y, si hay alguien o algo, interactúa
+WD.vesA=(sx,sy)=>{const m=WD.m,c=WD.cam(),p=WD.pl;let tx=(sx+c.x)>>4,ty=(sy+c.y)>>4;const viu=(x,y)=>WD.npcAt(x,y)||m.signs.some(q=>q.x===x&&q.y===y)||m.items.some(i=>!i.hid&&!S.f['i'+i.id]&&i.x===x&&i.y===y)||m.doors.some(d=>d.x===x&&d.y===y)||FA.L.some(q=>q.x===x&&q.y===y&&!q.bye);if(!viu(tx,ty)&&viu(tx,ty+1))ty++;
+ const fi=viu(tx,ty),q=[[p.x,p.y]],de={[p.x+','+p.y]:null};let end=null,best=[1e9,null],n=0;const bl=(x,y)=>WD.blocked(x,y)||m.doors.some(d=>d.x===x&&d.y===y)||FA.L.some(f=>f.x===x&&f.y===y&&!f.fl&&!f.wet&&!f.bye);
+ while(q.length&&n++<2600){const[x,y]=q.shift(),ds=Math.abs(x-tx)+Math.abs(y-ty);if(ds<best[0])best=[ds,[x,y]];if(fi?ds===1||(ds===2&&m.inside&&x===tx&&y===ty+2&&m.solid(tx,ty+1)):ds===0){end=[x,y];break;}for(let d=0;d<4;d++){const X=x+DX[d],Y=y+DY[d],k=X+','+Y;if(k in de||bl(X,Y))continue;de[k]=[x,y,d];q.push([X,Y]);}}
+ if(!end){if(best[0]>6)return;end=best[1];}const R=[];let z=end;while(de[z.join()]){const[a,b,d]=de[z.join()];R.unshift(d);z=[a,b];}
+ WD.ruta=R;WD.rutaF=null;if(fi){const dx=tx-end[0],dy=ty-end[1];WD.rutaF=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):dy>0?0:2;}else if(m.exitMat&&end[0]===m.exitMat[0]&&end[1]===m.exitMat[1])R.push(0);else if(!m.inside){const s=ty<=0&&end[1]===0?2:ty>=m.h-1&&end[1]===m.h-1?0:tx<=0&&end[0]===0?1:tx>=m.w-1&&end[0]===m.w-1?3:-1;if(s>=0)R.push(s);}WD.dest={x:tx,y:ty,t:0};};
+WD.passaRuta=()=>{const p=WD.pl;if(!WD.ruta)return-1;if(WD.ruta.length){const d=WD.ruta[0],x=p.x,y=p.y;p.d=d;p.hold=1;WD.ruta.shift();WD.step(d);if(p.x===x&&p.y===y&&!busy)WD.ruta=null;return-2;}WD.ruta=null;if(WD.rutaF!=null){p.d=WD.rutaF;WD.rutaF=null;WD.act();}return-2;};
+MANDO.munta=()=>{if(MANDO.on)return;MANDO.on=true;document.body.classList.add('tactil');const D=document,mk1=(id,h)=>{const e=D.createElement('div');e.id=id;e.innerHTML=h||'';D.body.appendChild(e);return e;};
+ const zona=mk1('zona','<div id="base"><i></i><b></b></div>'),bt=mk1('botons','<button data-k="b" aria-label="Volver">B</button><button data-k="a" aria-label="Aceptar">A</button>'),me=mk1('menu','<span></span><span></span><span></span>');me.setAttribute('role','button');me.setAttribute('aria-label','Menú');
+ const base=D.getElementById('base'),nub=base.querySelector('b');let id=null,ox=0,oy=0,dir='';const solta=()=>{for(const k of['u','o','l','r','run'])K.d[k]=0;dir='';};
+ const casa=()=>{const r=zona.getBoundingClientRect();base.style.left=r.width/2+'px';base.style.top=r.height*.52+'px';nub.style.transform='';base.classList.remove('viu');};casa();addEventListener('resize',()=>setTimeout(casa,60));
+ zona.addEventListener('pointerdown',e=>{e.preventDefault();AU.desperta();id=e.pointerId;try{zona.setPointerCapture(id);}catch(_){}const r=zona.getBoundingClientRect();ox=clamp(e.clientX-r.left,46,r.width-46);oy=clamp(e.clientY-r.top,46,r.height-46);base.style.left=ox+'px';base.style.top=oy+'px';base.classList.add('viu');ox+=r.left;oy+=r.top;WD.ruta=null;mou(e);});
+ const mou=e=>{if(e.pointerId!==id)return;const dx=e.clientX-ox,dy=e.clientY-oy,q=Math.hypot(dx,dy),R=34,k=q>R?R/q:1;nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;let nd=dir;if(q<11)nd='';else{const h=dir==='l'||dir==='r'?1.28:dir?1/1.28:1;nd=Math.abs(dx)*h>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'o');}if(nd!==dir){for(const z of['u','o','l','r'])K.d[z]=0;dir=nd;if(nd){K.d[nd]=1;K.h[nd]=1;}}K.d.run=q>46?1:0;};
+ zona.addEventListener('pointermove',mou);const fi=e=>{if(e.pointerId!==id)return;id=null;solta();casa();};zona.addEventListener('pointerup',fi);zona.addEventListener('pointercancel',fi);
+ for(const b of bt.children){const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();AU.desperta();K.d[k]=1;K.h[k]=1;b.classList.add('baix');vibra(8);try{b.setPointerCapture(e.pointerId);}catch(_){}});const up=()=>{K.d[k]=0;b.classList.remove('baix');};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);}
+ me.addEventListener('pointerdown',e=>{e.preventDefault();AU.desperta();polsa('st');vibra(8);});
+ for(const t of['contextmenu','selectstart','dblclick','gesturestart'])D.addEventListener(t,e=>e.preventDefault());D.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});fit();casa();};
+MANDO.inicia=()=>{const c=screen0;c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')MANDO.munta();AU.desperta();e.preventDefault();const r=c.getBoundingClientRect();MANDO.toca((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H);});
+ if(matchMedia('(pointer:coarse)').matches||/[?&]tactil/.test(location.search))MANDO.munta();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){K.d={};if(S&&mode==='world'&&!busy&&S.f.mare)save(true);if(AU.ctx)AU.ctx.suspend();}else if(AU.ctx&&AU.want!==undefined)AU.ctx.resume();});
+ if(/^https?:$/.test(location.protocol)&&'serviceWorker'in navigator&&isSecureContext&&!window.TEST)navigator.serviceWorker.register('sw.js').catch(()=>{});};
+// el lienzo ocupa lo que puede; en vertical deja sitio al mando
+function fit(){const r=devicePixelRatio||1,cs0=getComputedStyle(document.documentElement),sa=k=>parseFloat(cs0.getPropertyValue('--s'+k))||0;let w=innerWidth-sa('l')-sa('r'),h=innerHeight-sa('t')-sa('b');const vert=innerHeight>innerWidth;document.body.classList.toggle('vert',vert);if(MANDO.on&&vert)h=Math.min(h-210,h*.62);let z=Math.min(w/W,h/H);const f=Math.floor(z*r);if(!MANDO.on||f*W/r>w*.93||(f>=2&&!vert&&f*H/r>h*.93))z=Math.max(1,f)/r;screen0.style.width=W*z+'px';screen0.style.height=H*z+'px';document.documentElement.style.setProperty('--ah',H*z+'px');document.documentElement.style.setProperty('--off',(MANDO.on&&vert?Math.round(clamp((innerHeight-sa('t')-sa('b')-H*z-390)*.55,0,150)):0)+'px');document.documentElement.style.setProperty('--aw',W*z+'px');}

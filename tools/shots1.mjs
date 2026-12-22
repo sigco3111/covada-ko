@@ -1,0 +1,4 @@
+import {open} from './t.mjs';const t=await open();
+const L=[['hospitalet',13,20],['riu',30,14],['cornella',18,16],['besos',44,31],['prat',28,16],['gava',20,14],['santboi',20,20],['colonia',19,20],['santfeliu',16,18],['martorell',21,24],['passio',22,24],['montserrat',22,22]];
+await t.ev(async L=>{mkS();const c=document.createElement('canvas');c.width=240*4;c.height=160*3;const q=c.getContext('2d');let i=0;for(const[m,x,y]of L){WD.go(m,x,y,0);WD.title=null;await step(2);q.drawImage(document.getElementById('c'),(i%4)*240,(i/4|0)*160);i++;}const o=document.getElementById('c');window._w=[o.width,o.height];o.width=960;o.height=480;o.style.width='1920px';o.style.height='960px';window.draw0=draw;draw=()=>{};o.getContext('2d').drawImage(c,0,0);},L);
+await t.p.setViewport({width:1920,height:960});await t.shot('maps');await t.end();

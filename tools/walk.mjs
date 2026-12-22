@@ -1,0 +1,4 @@
+import {open} from './t.mjs';const t=await open();
+// tira de andares: 4 direcciones, un paso y medio, 4x
+const sz=await t.ev(async()=>{mkS();S.time=720;WD.go('hospitalet',20,24,0);WD.title=null;const G=[];for(const[k,n]of[['d',1],['l',1],['u',1],['r',1]]){K.d[k]=1;for(let i=0;i<32;i++){tick();for(let q=0;q<6;q++)await 0;draw();if(i%4===0&&i>=0){const c=document.createElement('canvas');c.width=48;c.height=48;c.getContext('2d').drawImage(document.getElementById('c'),96,48,48,48,0,0,48,48);G.push(c);}}K.d[k]=0;}const o=document.getElementById('c');o.width=48*8;o.height=48*4;const q=o.getContext('2d');G.forEach((c,i)=>q.drawImage(c,(i%8)*48,(i/8|0)*48));o.style.width=48*32+'px';o.style.height=48*16+'px';draw=()=>{};return[48*32,48*16];});
+await t.p.setViewport({width:sz[0],height:sz[1]});await t.shot('walk');await t.end();
