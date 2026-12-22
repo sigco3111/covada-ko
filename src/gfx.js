@@ -1,5 +1,9 @@
 'use strict';
-const W=240,H=160,TS=16;
+const W=240,H=160,TS=16,RENDER_SCALE=3;
+let koFontReady=false;
+// Keep the game coordinates unchanged, but rasterize Korean on the larger backing canvas.
+const koFont=new FontFace('Covada Korean','url(fonts/covada-ko.woff)');
+koFont.load().then(font=>{document.fonts.add(font);koFontReady=true;}).catch(()=>{});
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;c.g=g;return c;};
 let g;
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255];};
@@ -32,7 +36,13 @@ if(gcache[ch])return gcache[ch];let base=ch,mark='';if(!GL[ch]){const n=ch.norma
  return gcache[ch]={w,px};}
 const textW=s=>{let w=0;for(const c of String(s))w+=glyph(c).w+1;return w-1;};
 const COL={ink:'#3a2c40',sh:'#d8c8b0',paper:'#fbf4e2',red:'#c03848',dim:'#94829a',wh:'#ffffff',gold:'#d89020',blue:'#3a6ab0',green:'#3f8a58'};
-function text(s,x,y,col=COL.ink,sh=null,ctx=g){x=Math.round(x);y=Math.round(y);for(const c of String(s)){const q=glyph(c);if(sh){ctx.fillStyle=sh;for(const p of q.px)ctx.fillRect(x+p[0]+1,y+p[1]-1,1,1),ctx.fillRect(x+p[0],y+p[1],1,1),ctx.fillRect(x+p[0]+1,y+p[1],1,1);}ctx.fillStyle=col;for(const p of q.px)ctx.fillRect(x+p[0],y+p[1]-1,1,1);x+=q.w+1;}return x;}
+function text(s,x,y,col=COL.ink,sh=null,ctx=g){x=Math.round(x);y=Math.round(y);for(const c of String(s)){const q=glyph(c);
+ if(koFontReady&&ctx===g&&/[가-힣]/.test(c)){
+  ctx.font='10px "Covada Korean"';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(sh){ctx.fillStyle=sh;ctx.fillText(c,x+.4,y+9.4);}
+  ctx.fillStyle=col;ctx.fillText(c,x,y+9);x+=q.w+1;continue;
+ }
+ if(sh){ctx.fillStyle=sh;for(const p of q.px)ctx.fillRect(x+p[0]+1,y+p[1]-1,1,1),ctx.fillRect(x+p[0],y+p[1],1,1),ctx.fillRect(x+p[0]+1,y+p[1],1,1);}ctx.fillStyle=col;for(const p of q.px)ctx.fillRect(x+p[0],y+p[1]-1,1,1);x+=q.w+1;}return x;}
 const textR=(s,x,y,c,sh)=>text(s,x-textW(s),y,c,sh),textC=(s,x,y,c,sh)=>text(s,x-textW(s)/2,y,c,sh);
 function wrap(s,w){const out=[];for(const par of String(s).split('\n')){let l='';for(const word of par.split(' ')){const t=l?l+' '+word:word;if(textW(t)>w&&l){out.push(l);l=word;}else l=t;}out.push(l);}return out;}
 const box=(x,y,w,h,c,ctx=g)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
