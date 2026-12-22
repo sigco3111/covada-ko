@@ -1,15 +1,64 @@
-name: Publicar
-on: {push: {branches: [main]}, workflow_dispatch: {}}
-permissions: {contents: read, pages: write, id-token: write}
-concurrency: {group: pages, cancel-in-progress: true}
+name: Korean GitHub Pages
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
-  publicar:
+  import:
+    if: github.repository == 'sigco3111/covada-ko' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    permissions:
+      contents: write
+    outputs:
+      source: ${{ steps.source.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
-      # solo el juego: ni herramientas ni lanzadores
-      - run: mkdir web && cp -r index.html sw.js manifest.webmanifest src icons web/
+        with:
+          fetch-depth: 0
+      - name: Verify and apply the Korean source patch
+        id: source
+        run: |
+          set -euo pipefail
+          base=eff9cbcc54d4e9908a90f3b19dff1306a607bdc3
+          patch=covada-ko-source-import.patch
+          git merge-base --is-ancestor "$base" HEAD
+          expected_history=$'.github/workflows/pages.yml\ncovada-ko-source-import.patch'
+          test "$(git diff --name-only "$base" HEAD | LC_ALL=C sort)" = "$expected_history"
+          printf '%s  %s\n' '727df420e70422dc32e9f8f2828900afe24760c5639040481ad52031e9651aa0' "$patch" | sha256sum -c -
+          git apply --check --index "$patch"
+          git apply --index "$patch"
+          git rm "$patch"
+          expected=$'README.es.md\nREADME.md\ncovada-ko-source-import.patch\ndocs/ko/covada-battle.png\ndocs/ko/covada-dialogue.png\ndocs/ko/picker.png\ndocs/ko/title.png\nfonts/OFL-NotoSansKR.txt\nindex.html\nmanifest.webmanifest\nsrc/battle.js\nsrc/core.js\nsrc/data.js\nsrc/escenas.js\nsrc/gfx.js\nsrc/korean-glyphs.js\nsrc/main.js\nsrc/maps.js\nsrc/menu.js\nsrc/quests.js\nsrc/world.js\nsw.js'
+          test "$(git diff --cached --name-only | LC_ALL=C sort)" = "$expected"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m 'Add the Korean edition'
+          git push origin HEAD:refs/heads/main
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: import
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import.outputs.source }}
+          persist-credentials: false
+      - name: Check game scripts and make the static site
+        run: |
+          set -euo pipefail
+          for f in src/*.js sw.js; do node --check "$f"; done
+          mkdir _site
+          cp -r index.html sw.js manifest.webmanifest src icons fonts _site/
       - uses: actions/upload-pages-artifact@v3
-        with: {path: web}
-      - {id: d, uses: actions/deploy-pages@v4}
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deploy
