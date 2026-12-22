@@ -21,15 +21,15 @@ const WD={m:null,pl:{x:0,y:0,d:0,mv:0,t:0,ch:'nora',fr:0},title:null,sh:0,
   const dr=m.doors.find(q=>q.x===x&&q.y===y);if(dr&&(d===2||m.cave||m.id==='montserrat'&&dr.to==='salnitre')){run(()=>WD.enter(dr));return;}
   if(WD.blocked(x,y)){if(TK%16===0)AU.sfx('mur');p.bump=8;return;}
   p.x=x;p.y=y;p.mv=(K.d.run||K.d.b||WD.ruta&&WD.ruta.length>5)?8:16;p.t=0;p.fr^=1;},
- async exit(e,sd){const k=WD.m.id+'>'+e.to;if(GATE[k]&&S.bad<GATE[k]){await say(`Un cartel: «Bestias fuertes más allá. Se recomienda llevar ${GATE[k]} fermalls».`);return;}if(!S.party.length){await say('Todavía no. El huevo te espera en casa.');return;}const M=MAPS[e.to],b=M.exits[e.back];const a=b.at+clamp((sd==='n'||sd==='s'?WD.pl.x:WD.pl.y)-e.at,-1,1);const pos={n:[a,0],s:[a,M.h-1],w:[0,a],e:[M.w-1,a]}[e.back];await fadeOut(10);WD.go(e.to,...pos);await WD.arribada();fade=1;await fadeIn(10);},
+ async exit(e,sd){const k=WD.m.id+'>'+e.to;if(GATE[k]&&S.bad<GATE[k]){await say(`안내판: «앞에는 강한 야수가 나타납니다. 브로치 ${GATE[k]}개 이상을 권장합니다.»`);return;}if(!S.party.length){await say('아직 갈 수 없어요. 알이 집에서 기다리고 있어요.');return;}const M=MAPS[e.to],b=M.exits[e.back];const a=b.at+clamp((sd==='n'||sd==='s'?WD.pl.x:WD.pl.y)-e.at,-1,1);const pos={n:[a,0],s:[a,M.h-1],w:[0,a],e:[M.w-1,a]}[e.back];await fadeOut(10);WD.go(e.to,...pos);await WD.arribada();fade=1;await fadeIn(10);},
  async arribada(){if(WD.m.id==='montserrat'&&!S.f.vMont){S.f.vMont=1;await ESC.arriba();AU.want=null;AU.play(WD.m.mus);}},
- async enter(dr){if(dr.cond&&!S.f[dr.cond]){await say('La puerta no cede.');return;}
-  if(dr.to==='salnitre'&&WD.m.id==='passio'&&!S.bag.llum){await say('Está oscuro como el fondo de un cántaro. Hace falta una luz.');return;}
-  if(dr.to==='liga1'&&S.bad<8){await say(`La puerta grande se abre con ocho fermalls. Llevas ${S.bad}.`);return;}
+ async enter(dr){if(dr.cond&&!S.f[dr.cond]){await say('문이 꿈쩍도 하지 않아요.');return;}
+  if(dr.to==='salnitre'&&WD.m.id==='passio'&&!S.bag.llum){await say('항아리 바닥처럼 깜깜해요. 등불이 필요해요.');return;}
+  if(dr.to==='liga1'&&S.bad<8){await say(`큰 문을 열려면 브로치가 여덟 개 필요해요. 지금은 ${S.bad}개예요.`);return;}
   AU.sfx('porta');const m=WD.m;if(!m.inside&&!m.cave)S.ret=[m.id,dr.x,dr.y+1];await fadeOut(10);const M=MAPS[dr.to];if(dr.at)WD.go(dr.to,dr.at[0],dr.at[1],dr.to==='montserrat'?2:WD.pl.d);else if(M.outDoor)WD.go(dr.to,M.outDoor[0],M.outDoor[1]-1,2);else WD.go(dr.to,M.exitMat[0],M.exitMat[1],2);await fadeIn(10);},
  async leave(){AU.sfx('porta');await fadeOut(10);const r=S.ret||['hospitalet',6,26];WD.go(r[0],r[1],r[2],0);await fadeIn(10);},
  homeDoor(id){for(const k in MAPS)for(const d of MAPS[k].doors)if(d.to===id&&k!=='montserrat')return[k,d.x,d.y+1];},
- arrive(){const p=WD.pl,m=WD.m,t=m.get(p.x,p.y);S.x=p.x;S.y=p.y;S.steps++;if(S.rep>0&&--S.rep===0)run(()=>say('La citronela se ha evaporado.'));
+ arrive(){const p=WD.pl,m=WD.m,t=m.get(p.x,p.y);S.x=p.x;S.y=p.y;S.steps++;if(S.rep>0&&--S.rep===0)run(()=>say('시트로넬라 향이 다 날아갔어요.'));
   if(S.steps%64===0)for(const q of S.party)if(!q.egg&&q.vin<255)q.vin++;
   for(const q of S.party)if(q.egg){q.egg--;if(q.egg<=0){run(()=>hatch(q));return;}}
   if(S.day){S.day.st++;if(S.day.st>=180&&!S.day.egg&&S.day.ok){S.day.st=0;if(Math.random()<.6)S.day.egg=1;}}

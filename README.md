@@ -1,42 +1,36 @@
-# COVADA
+# 코바다 · Covada
 
-**[Jugar en la web](https://gavilanbe.github.io/covada/)** · en móvil, en vertical y en apaisado. Hecho con Claude Opus 5.6.
+바이시 요브레가트, 베소스와 몬세라트를 바탕으로 꾸민 세계에서 알을 부화시키고 생물을 만나 돌보는 창작 RPG입니다. 이 작업본은 [gavilanbe/covada](https://github.com/gavilanbe/covada)의 비공식 한국어 번역입니다. [원작 README](README.es.md)가 같이 들어 있습니다.
 
-Juego de criar, atrapar y entrenar criaturas en una versión inventada del Baix Llobregat, el Besòs y Montserrat.
-Mundo, criaturas, dibujos y música originales. 240×160, sin dependencias.
+## 번역 범위
 
-**Jugar:** doble clic en `Jugar-Covada.command` (o abrir `index.html`).
+시작 화면, 캐릭터 선택, 장면, 메뉴, 전투 안내, 주요 퀘스트, 66개 지역의 표지와 대화, 58종의 도감 설명, 물건·기술·특성을 한국어로 표시합니다. 야수 종 이름과 로고는 원작 표기를 유지합니다. 직접 짓는 이름은 기존 라틴 문자 선택 화면을 사용합니다.
 
-| Tecla | Acción |
-|---|---|
-| Flechas / WASD | Moverse |
-| Z / Espacio | Aceptar, hablar |
-| X / Esc | Volver, huir |
-| Mayús | Correr |
-| Intro | Menú |
-| M | Silencio |
+## PC 화면
 
-**En el móvil:** doble clic en `Jugar-en-el-movil.command` y abre la dirección que sale, con el móvil en la misma wifi. Palanca a la izquierda (si la llevas lejos, corre), A y B a la derecha, y todo lo de la pantalla se puede tocar: el suelo para caminar, las opciones, las criaturas. Al salir se guarda una copia sola.
-Servido por https se instala como app y funciona sin conexión (`manifest.webmanifest`, `sw.js`; al publicar cambios, subir el número de `V`).
+| 시작 | 캐릭터 선택 |
+| --- | --- |
+| ![산맥과 알이 보이는 PC 시작 화면](docs/ko/title.png) | ![한국어로 표시되는 졸업반 캐릭터 선택](docs/ko/picker.png) |
 
-## Tocar cosas
-- `tools/species.mjs`: esculturas de las criaturas. `node tools/bake.mjs id,id` las vuelve a hornear.
-- `tools/people.mjs` (gente del mapa y su andar), `tools/portrait.mjs` (retratos de combate) y `tools/world.mjs` (quién lleva qué). `node tools/bakeworld.mjs`.
-- `src/land.js` (suelos y sombras), `src/plants.js` (árboles, plantas y rocas), `src/build.js` (edificios).
-- `src/habitat.js`: biomas, hierba y matas de cada comarca, fauna visible, tiempo y sonido ambiente.
-- `src/escenas.js`: motor de cine y todas las escenas. `src/audio.js`: instrumentos, partituras y mezcla.
-- `src/tactil.js`, `src/estil.css`: mando táctil y encaje en pantalla.
-- `src/data.js`: tipos, movimientos, especies y apariciones por zona y momento del día.
-- `src/maps.js`, `src/quests.js`: pueblos e historia.
+| 집에서의 첫 대화 | 강변에서 야생 야수와 조우 |
+| --- | --- |
+| ![집 안에서 엄마가 한국어로 말하는 장면](docs/ko/covada-dialogue.png) | ![강변의 야생 야수와 한국어 조우 메시지](docs/ko/covada-battle.png) |
 
-## Probar
-- `node tools/check.mjs`: datos y que se llegue a todas partes.
-- `node tools/story.mjs a|b|c|d|e|f`: misiones, casales, cuevas, Aplec, cría y captura.
-- `node tools/real.mjs`: partida nueva con teclado, guardado y recarga.
-- `node tools/hidden.mjs`: que nada importante quede tapado. `node tools/walk.mjs`: tira de andares.
-- `node tools/shots2.mjs title|battle|menus|titles|night`: láminas en `shots/`.
-- `tools/musica.sh [wav]`: mide todos los temas (volumen, bandas, choques) y, con `wav`, los exporta a `shots/musica/`.
-- `node tools/escenas.mjs riu,hatch…`, `node tools/habitat.mjs`: láminas de escenas y hábitats.
-- `node tools/mobil.mjs`: cuatro pantallas con toques reales. `node tools/extra.mjs intro|fauna|so|off`.
+## 게임과 기술
 
-Las pruebas usan `puppeteer-core` y Chrome: `PPTR=/ruta/a/un/package.json` dice dónde está instalado.
+- 240×160 픽셀 캔버스에서 작동하며 별도 빌드가 필요 없습니다. 그림과 소리는 원작 저장소의 스크립트와 데이터로 구성합니다.
+- 알 부화, 야생 생물 조우, 포획, 도감, 레벨과 기술, 가방, 동료 파티와 보관소가 있습니다. 등장 규칙과 상성표는 `src/data.js`, 지역과 NPC 행동은 `src/maps.js`, 진행 조건은 `src/quests.js`, 전투와 레벨 처리는 `src/battle.js`에 있습니다.
+- `src/gfx.js`의 원작 비트맵 렌더에 한글 비트맵을 추가했습니다. 원래의 문자 입력, 종·지도·기술의 내부 ID 및 세이브 포맷은 유지합니다. 한국어가 적용된 브라우저 캐시에는 별도 버전이 들어갑니다.
+- 오프라인 설치는 HTTPS 서버 및 서비스 워커를 사용합니다. 실제 오프라인 설치와 휴대폰은 아직 테스트하지 않았습니다.
+
+## 실행과 확인
+
+```sh
+python3 -m http.server 8080
+```
+
+PC에서 `http://localhost:8080`을 여세요. 방향키/WASD 이동, `Z`/Space 선택, `X`/Esc 취소, Shift 달리기, Enter 메뉴, M 음소거입니다. PC Chrome에서 시작 화면과 캐릭터 선택을 확인했습니다. 원작 테스트 데이터를 사용해 첫 대화와 야생 전투 진입을 확인했고, 원작 지도·데이터 검사에서 모든 지역이 연결되고 58종의 데이터가 로드되는 것을 확인했습니다. 전체 이야기의 처음부터 끝까지와 모바일 설치는 검증하지 않았습니다.
+
+## 출처와 권리
+
+원작자와 저작권은 원작 저장소에 표시된 권리자에게 있습니다. 원작 저장소에서 재배포 라이선스를 확인하지 못했으며 공개되어 있다는 사실이 재배포 허락을 뜻하지 않습니다. 한글 비트맵 자체의 폰트 출처는 Noto Sans KR이며 고지는 [`fonts/OFL-NotoSansKR.txt`](fonts/OFL-NotoSansKR.txt)에 있습니다.

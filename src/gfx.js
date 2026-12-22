@@ -24,7 +24,9 @@ const FD='0000000000|00005F0000|0007000700|147F147F14|242A7F2A12|2313086462|3649
 const GL={};FD.forEach((h,i)=>{let c=[];for(let k=0;k<5;k++)c.push(parseInt(h.substr(k*2,2),16));while(c.length>1&&!c[0])c.shift();while(c.length>1&&!c[c.length-1])c.pop();if(i===0)c=[0,0];GL[String.fromCharCode(32+i)]=c;});
 GL['ı']=[0x7c];GL.p=[0x1fc,0x44,0x44,0x38];GL.q=[0x38,0x44,0x44,0x1fc];GL.g=[0x38,0x144,0x144,0xfc];GL.y=[0x3c,0x140,0x140,0xfc];GL.j=[0x100,0xfd];GL['¡']=[0x7d];GL['¿']=[0x30,0x48,0x45,0x40,0x20];GL['·']=[8];GL['—']=[8,8,8,8,8,8];GL['…']=[0x40,0,0x40,0,0x40];GL['♂']=[0x30,0x48,0x4a,0x36,0x0e];GL['♀']=[0x06,0x29,0x79,0x29,0x06];GL['×']=[0x44,0x28,0x10,0x28,0x44];GL['►']=[0x3e,0x1c,8];GL['«']=[8,0x14,8,0x14];GL['»']=[0x14,8,0x14,8];GL['ª']=[2,5,7];GL['’']=[3];GL['♥']=[0x0e,0x1f,0x3e,0x1f,0x0e];GL['★']=[0x24,0x1c,0x3f,0x1c,0x24];GL['→']=[8,8,0x2a,0x1c,8];GL['º']=[2,5,2];
 const gcache={};
-function glyph(ch){if(gcache[ch])return gcache[ch];let base=ch,mark='';if(!GL[ch]){const n=ch.normalize('NFD');base=n[0];mark=n[1]||'';if(base==='i'&&mark)base='ı';}const cols=GL[base]||GL['?'],up=base>='A'&&base<='Z',px=[];let w=cols.length;const off=(mark&&w<3)?1:0;
+function glyph(ch){
+ if(Object.prototype.hasOwnProperty.call(KO_GLYPHS,ch)){if(gcache[ch])return gcache[ch];const px=[];for(const [y,row] of KO_GLYPHS[ch].entries())for(let x=0;x<9;x++)if(row&(1<<x))px.push([x,y+1]);return gcache[ch]={w:9,px};}
+if(gcache[ch])return gcache[ch];let base=ch,mark='';if(!GL[ch]){const n=ch.normalize('NFD');base=n[0];mark=n[1]||'';if(base==='i'&&mark)base='ı';}const cols=GL[base]||GL['?'],up=base>='A'&&base<='Z',px=[];let w=cols.length;const off=(mark&&w<3)?1:0;
  cols.forEach((c,x)=>{for(let y=0;y<9;y++)if(c>>y&1)px.push([x+off,y+2]);});if(off)w=3;const m=w>>1;
  const t=up?0:2;if(mark==='\u0301')px.push([m,t+(up?1:0)],[m+1,up?0:t-1]);if(mark==='\u0300')px.push([m,t+(up?1:0)],[m-1,up?0:t-1]);if(mark==='\u0303')px.push([m-1,t],[m,t-(up?0:1)],[m+1,t],[m+2,t-(up?0:1)]);if(mark==='\u0308')px.push([m-1,t],[m+1,t]);if(mark==='\u0327')px.push([m,9],[m-1,10]);
  return gcache[ch]={w,px};}
